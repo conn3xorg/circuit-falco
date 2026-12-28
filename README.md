@@ -67,7 +67,7 @@ rules = <<-EOT
 EOT
 ```
 
-Before the new file replaces the old one, the apply runs `falco -V` over it with Falco's default rules. A rule that doesn't compile fails the apply, and Falco keeps running with the rules it had. A good change is picked up with a reload, without restarting Falco.
+Before the new file replaces the old one, the apply runs `falco -V` over it with Falco's default rules. A rule that doesn't compile fails the apply, and Falco keeps running with the rules it had. A good change restarts Falco, which then loads the new rules.
 
 To change one of Falco's default rules, override it from here as Falco's docs describe, rather than editing `falco_rules.yaml`. The package owns that file, and an upgrade replaces it.
 
@@ -83,7 +83,7 @@ Before the circuit runs, the `conn3x_host` data source reads each host's distrib
 2. Masks `falcoctl-artifact-follow.service`, or with `rules_updates`, unmasks it.
 3. Adds Falco's repository, `download.falco.org/packages`, with its signing key, holds `falco` at `falco_version` unless `hold_package` is false, and installs the `falco` package at `falco_version`. The package picks the modern eBPF probe, and enables and starts `falco-modern-bpf.service`, which `falco.service` is an alias of.
 4. Writes `/etc/falco/config.d/zz-conn3x.yaml` with `priority`, `json_output` and the health webserver's address, after checking it with `falco --dry-run` alongside the other files in `config.d`. A change restarts Falco.
-5. Writes `rules` to `/etc/falco/rules.d/conn3x.yaml`, or removes the file when `rules` is empty. A change reloads Falco.
+5. Writes `rules` to `/etc/falco/rules.d/conn3x.yaml`, or removes the file when `rules` is empty. A change restarts Falco.
 6. Keeps `falco-modern-bpf.service` enabled and running.
 
 Falco's package starts its health webserver on every address, port 8765. This circuit moves it to `127.0.0.1`, since the only thing that asks it anything is falcoctl on the same host.

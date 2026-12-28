@@ -171,7 +171,7 @@ circuit "falco" {
       validate = var.rules == "" ? null : local.rules_test
       content  = var.rules == "" ? null : "# Written by Conn3x. Changes here are overwritten on the next apply.\n${var.rules}"
     }
-    notify = [handler.reload]
+    notify = [handler.restart]
   }
 
   step "service" {
@@ -182,19 +182,13 @@ circuit "falco" {
     }
   }
 
-  # The health webserver only takes a new address on a full restart.
+  # The health webserver only takes a new address on a full restart, and
+  # rules restart too. Handlers run in order, so a SIGHUP reload right after
+  # this restart reached Falco before it set up its handler and killed it.
   handler "restart" {
     service {
       name   = local.unit
       action = "restart"
-    }
-  }
-
-  # Falco rereads its rules on SIGHUP, so the service keeps running.
-  handler "reload" {
-    service {
-      name   = local.unit
-      action = "reload"
     }
   }
 }
