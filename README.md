@@ -8,7 +8,7 @@ Every alert goes to the journal, so you can read it on the host with `journalctl
 
 ```hcl
 module "falco" {
-  source = "github.com/conn3xorg/circuit-falco?ref=v0.1.0"
+  source = "github.com/conn3xorg/circuit-falco?ref=v0.1.1"
 
   hosts                = { web = "203.0.113.10", db = "203.0.113.11" }
   ssh_private_key_file = "~/.ssh/id_ed25519"
